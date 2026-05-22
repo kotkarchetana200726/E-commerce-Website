@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce Store</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f4f4;
+    }
+
+    header {
+      background: #111;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 24px;
+    }
+
+    nav button {
+      margin-left: 10px;
+      padding: 8px 15px;
+      border: none;
+      background: orange;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .container {
+      width: 90%;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .card h3 {
+      margin: 10px 0;
+    }
+
+    .card p {
+      color: green;
+      font-weight: bold;
+    }
+
+    .card button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      margin-top: 10px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .cart-section,
+    .login-section,
+    .admin-section,
+    .orders-section {
+      background: white;
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .checkout-btn,
+    .login-btn,
+    .add-product-btn {
+      background: green;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    ul {
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    li {
+      margin-bottom: 10px;
+      padding: 10px;
+      background: #eee;
+      border-radius: 5px;
+    }
+
+    footer {
+      margin-top: 40px;
+      background: #111;
+      color: white;
+      text-align: center;
+      padding: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>My E-Commerce Store</h1>
+
+    <nav>
+      <button onclick="showCart()">Cart (<span id="cart-count">0</span>)</button>
+      <button onclick="showOrders()">Orders</button>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <h2>Product Catalog</h2>
+
+    <div class="products" id="products"></div>
+
+    <div class="cart-section">
+      <h2>Shopping Cart</h2>
+      <ul id="cart-items"></ul>
+      <h3>Total: ₹<span id="total">0</span></h3>
+      <button class="checkout-btn" onclick="checkout()">Checkout</button>
+    </div>
+
+    <div class="login-section">
+      <h2>User Login</h2>
+
+      <input type="email" id="email" placeholder="Enter Email">
+      <input type="password" id="password" placeholder="Enter Password">
+
+      <button class="login-btn" onclick="login()">Login</button>
+
+      <h3 id="login-status"></h3>
+    </div>
+
+    <div class="admin-section">
+      <h2>Admin Product Management</h2>
+
+      <input type="text" id="product-name" placeholder="Product Name">
+      <input type="number" id="product-price" placeholder="Product Price">
+      <input type="text" id="product-image" placeholder="Product Image URL">
+
+      <button class="add-product-btn" onclick="addProduct()">Add Product</button>
+    </div>
+
+    <div class="orders-section">
+      <h2>Order Tracking</h2>
+      <ul id="orders-list"></ul>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>© 2026 E-Commerce Website | Full Stack Project</p>
+  </footer>
+
+  <script>
+
+    let products = [
+      {
+        id: 1,
+        name: "Laptop",
+        price: 55000,
+        image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853"
+      },
+      {
+        id: 2,
+        name: "Smartphone",
+        price: 25000,
+        image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"
+      },
+      {
+        id: 3,
+        name: "Headphones",
+        price: 3000,
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e"
+      }
+    ];
+
+    let cart = [];
+    let orders = [];
+
+    function displayProducts() {
+      const productsDiv = document.getElementById('products');
+      productsDiv.innerHTML = '';
+
+      products.forEach(product => {
+        productsDiv.innerHTML += `
+          <div class="card">
+            <img src="${product.image}" alt="${product.name}">
+            <h3>${product.name}</h3>
+            <p>₹${product.price}</p>
+            <button onclick="addToCart(${product.id})">Add to Cart</button>
+          </div>
+        `;
+      });
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      cart.push(product);
+
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartItems = document.getElementById('cart-items');
+      const total = document.getElementById('total');
+      const cartCount = document.getElementById('cart-count');
+
+      cartItems.innerHTML = '';
+
+      let totalPrice = 0;
+
+      cart.forEach(item => {
+        totalPrice += item.price;
+
+        cartItems.innerHTML += `
+          <li>
+            ${item.name} - ₹${item.price}
+          </li>
+        `;
+      });
+
+      total.innerText = totalPrice;
+      cartCount.innerText = cart.length;
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert('Cart is empty');
+        return;
+      }
+
+      const order = {
+        id: Date.now(),
+        items: [...cart],
+        status: 'Order Placed'
+      };
+
+      orders.push(order);
+
+      cart = [];
+
+      updateCart();
+      displayOrders();
+
+      alert('Order Placed Successfully');
+    }
+
+    function displayOrders() {
+      const ordersList = document.getElementById('orders-list');
+      ordersList.innerHTML = '';
+
+      orders.forEach(order => {
+        ordersList.innerHTML += `
+          <li>
+            Order ID: ${order.id}<br>
+            Status: ${order.status}<br>
+            Items: ${order.items.map(item => item.name).join(', ')}
+          </li>
+        `;
+      });
+    }
+
+    function login() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const status = document.getElementById('login-status');
+
+      if(email === 'admin@gmail.com' && password === 'admin123') {
+        status.innerHTML = 'Logged in as Admin';
+      }
+      else if(email && password) {
+        status.innerHTML = 'Logged in as User';
+      }
+      else {
+        status.innerHTML = 'Invalid Credentials';
+      }
+    }
+
+    function addProduct() {
+      const name = document.getElementById('product-name').value;
+      const price = document.getElementById('product-price').value;
+      const image = document.getElementById('product-image').value;
+
+      if(name === '' || price === '' || image === '') {
+        alert('Please fill all fields');
+        return;
+      }
+
+      const newProduct = {
+        id: products.length + 1,
+        name,
+        price,
+        image
+      };
+
+      products.push(newProduct);
+
+      displayProducts();
+
+      alert('Product Added Successfully');
+    }
+
+    function showCart() {
+      document.querySelector('.cart-section').scrollIntoView({
+        behavior: 'smooth'
+      });
+    }
+
+    function showOrders() {
+      document.querySelector('.orders-section').scrollIntoView({
+        behavior: 'smooth'
+      });
+    }
+
+    displayProducts();
+
+  </script>
+
+</body>
+</html>
+```
+
